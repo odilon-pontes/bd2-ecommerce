@@ -814,20 +814,15 @@ BEGIN
         RAISE EXCEPTION 'Limite não pode ser negativo';
     END IF;
 
-    OPEN c_baixo(p_limite);
-    LOOP
-        FETCH c_baixo INTO r;
-        EXIT WHEN NOT FOUND;
+    FOR r IN c_baixo(p_limite) LOOP
         v_rel := v_rel || format(
             E'Produto %s (%s): estoque %s -> fornecedor: %s\n',
             r.id_produto, r.nome, r.qtd, COALESCE(r.fornecedor, 'N/D')
         );
     END LOOP;
-    CLOSE c_baixo;
 
     RETURN CASE WHEN v_rel = '' THEN 'Nenhum produto abaixo do limite.' ELSE v_rel END;
 EXCEPTION WHEN OTHERS THEN
-    -- o cursor aberto no bloco é fechado automaticamente quando a exceção desfaz o sub-bloco
     RAISE EXCEPTION 'fn_alerta_reposicao: %', SQLERRM;
 END;
 $$ LANGUAGE plpgsql;
